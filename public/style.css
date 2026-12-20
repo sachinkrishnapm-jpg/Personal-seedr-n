@@ -1,0 +1,89 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0b1220;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 30px 20px;
+  background: #111c30;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 30px;
+}
+
+header span {
+  color: #55a5ff;
+}
+
+header p {
+  color: #9aaac0;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 15px;
+}
+
+.card {
+  background: #17243a;
+  padding: 22px;
+  margin-bottom: 18px;
+  border-radius: 15px;
+  border: 1px solid #293c59;
+}
+
+.card h2 {
+  font-size: 19px;
+  margin-top: 0;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  background: #0c1728;
+  border: 1px solid #344866;
+  border-radius: 8px;
+  color: white;
+  margin: 10px 0;
+}
+
+button {
+  background: #398cf5;
+  border: none;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+#storage {
+  color: #59b5ff;
+}
+
+#files p {
+  padding: 12px;
+  background: #0e192a;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+#status,
+#torrentStatus {
+  color: #76d9b0;
+  overflow-wrap: anywhere;
+}
