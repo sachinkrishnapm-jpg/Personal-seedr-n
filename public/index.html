@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Seedr</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header>
+  <h1>Personal <span>Seedr</span></h1>
+  <p>Your personal cloud storage</p>
+</header>
+
+<main>
+
+<section class="card">
+  <h2>Storage</h2>
+  <h1 id="storage">5 GB</h1>
+  <p>Personal cloud storage</p>
+</section>
+
+<section class="card">
+  <h2>Upload File</h2>
+  <input type="file" id="file">
+  <button onclick="uploadFile()">Upload</button>
+  <p id="status"></p>
+</section>
+
+<section class="card">
+  <h2>Magnet Link</h2>
+  <input id="magnet" placeholder="Paste magnet link">
+  <button onclick="addTorrent()">Add Torrent</button>
+  <p id="torrentStatus"></p>
+</section>
+
+<section class="card">
+  <h2>My Files</h2>
+  <button onclick="loadFiles()">Refresh</button>
+  <div id="files"></div>
+</section>
+
+</main>
+
+<script>
+let password = localStorage.getItem("seedrPassword");
+
+if (!password) {
+  password = prompt("Enter your app password");
+  if (password) localStorage.setItem("seedrPassword", password);
+}
+
+async function api(url, options={}) {
+  options.headers = {
+    ...(options.headers || {}),
+    "x-app-password": password
+  };
+
+  const response = await fetch(url, options);
+  const data = await response.json();
+
+  if (!response.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+async function uploadFile() {
+  const file = document.getElementById("file").files[0];
+  if (!file) return alert("Select a file");
+
+  const form = new FormData();
+  form.append("file", file);
+
+  try {
+    document.getElementById("status").innerText = "Uploading...";
+    await api("/api/upload", {
+      method: "POST",
+      body: form
+    });
+    document.getElementById("status").innerText = "Upload complete!";
+    loadFiles();
+  } catch (e) {
+    document.getElementById("status").innerText = e.message;
+  }
+}
+
+async function loadFiles() {
+  try {
+    const data = await api("/api/files");
+    document.getElementById("storage").innerText =
+      (data.remaining / 1024 / 1024 / 1024).toFixed(2) + " GB free";
+
+    const container = document.getElementById("files");
+    container.innerHTML = "";
+
+    data.files.forEach(file => {
+      const row = document.createElement("p");
+      row.innerText = file.name + " - " +
+        (file.size / 1024 / 1024).toFixed(2) + " MB";
+      container.appendChild(row);
+    });
+  } catch (e) {
+    document.getElementById("files").innerText = e.message;
+  }
+}
+
+async function addTorrent() {
+  try {
+    const result = await api("/api/torrents", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        magnet: document.getElementById("magnet").value
+      })
+    });
+    document.getElementById("torrentStatus").innerText =
+      result.error || "Submitted";
+  } catch (e) {
+    document.getElementById("torrentStatus").innerText = e.message;
+  }
+}
+
+loadFiles();
+</script>
+
+</body>
+</html>
